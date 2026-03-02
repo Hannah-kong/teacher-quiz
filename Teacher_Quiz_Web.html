@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Well Do You Know Your Teacher?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #0f0f23; color: #fff; min-height: 100vh; overflow-x: hidden; }
+  .container { max-width: 700px; margin: 0 auto; padding: 20px; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .title-emoji { font-size: 72px; margin-bottom: 16px; animation: bounce 2s infinite; }
+  .title-text { font-size: 32px; font-weight: 900; text-align: center; line-height: 1.3; margin-bottom: 12px; }
+  .title-sub { font-size: 18px; color: #ffc75f; margin-bottom: 32px; text-align: center; }
+  .start-btn { background: linear-gradient(135deg, #6c63ff, #a855f7); color: #fff; border: none; padding: 16px 48px; border-radius: 50px; font-size: 20px; font-weight: 700; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: all 0.3s; box-shadow: 0 4px 20px rgba(108,99,255,0.4); }
+  .start-btn:hover { transform: scale(1.05); box-shadow: 0 6px 30px rgba(108,99,255,0.6); }
+  .progress-wrap { width: 100%; margin-bottom: 24px; }
+  .progress-info { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; color: #888; }
+  .progress-bar { width: 100%; height: 6px; background: #2a2a4a; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; background: linear-gradient(90deg, #6c63ff, #a855f7); }
+  .quiz-card { width: 100%; background: #1a1a3e; border-radius: 20px; padding: 32px 28px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+  .q-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .q-badge { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: #fff; flex-shrink: 0; }
+  .q-emoji { font-size: 32px; margin-left: auto; }
+  .q-text { font-size: 22px; font-weight: 700; line-height: 1.5; margin-bottom: 8px; text-align: center; padding: 16px 0; }
+  .q-hint { font-size: 14px; color: #ffc75f; text-align: center; margin-bottom: 24px; font-style: italic; }
+  .choices { display: flex; flex-direction: column; gap: 12px; }
+  .choice-btn { display: flex; align-items: center; gap: 14px; background: #2a2a4a; border: 2px solid #3a3a5a; border-radius: 14px; padding: 14px 18px; cursor: pointer; transition: all 0.25s; font-family: 'Noto Sans KR', sans-serif; color: #fff; font-size: 16px; text-align: left; }
+  .choice-btn:hover:not(.disabled) { border-color: #6c63ff; background: #32325a; transform: translateX(4px); }
+  .choice-label { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; flex-shrink: 0; transition: all 0.3s; }
+  .choice-text { flex: 1; font-weight: 400; }
+  .choice-icon { font-size: 20px; opacity: 0; transition: opacity 0.3s; }
+  .choice-btn.correct { border-color: #2ecc71; background: rgba(46,204,113,0.15); }
+  .choice-btn.correct .choice-label { background: #2ecc71 !important; color: #fff !important; }
+  .choice-btn.correct .choice-icon { opacity: 1; }
+  .choice-btn.wrong { border-color: #e74c3c; background: rgba(231,76,60,0.1); }
+  .choice-btn.wrong .choice-label { background: #e74c3c !important; color: #fff !important; }
+  .choice-btn.wrong .choice-icon { opacity: 1; }
+  .choice-btn.disabled { cursor: default; opacity: 0.5; }
+  .choice-btn.disabled.correct { opacity: 1; }
+  .choice-btn.disabled.wrong { opacity: 0.7; }
+  .feedback { text-align: center; margin-top: 20px; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 18px; animation: popIn 0.3s ease; display: none; }
+  .feedback.correct-fb { background: rgba(46,204,113,0.15); color: #2ecc71; display: block; }
+  .feedback.wrong-fb { background: rgba(231,76,60,0.1); color: #e74c3c; display: block; }
+  .next-btn { display: none; margin-top: 20px; align-self: flex-end; background: linear-gradient(135deg, #6c63ff, #a855f7); color: #fff; border: none; padding: 12px 32px; border-radius: 30px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: all 0.3s; }
+  .next-btn:hover { transform: scale(1.05); }
+  .result-emoji { font-size: 80px; margin-bottom: 20px; }
+  .result-score { font-size: 48px; font-weight: 900; margin-bottom: 8px; }
+  .result-score span { color: #ffc75f; }
+  .result-msg { font-size: 18px; color: #aaa; margin-bottom: 8px; text-align: center; }
+  .result-comment { font-size: 22px; font-weight: 700; color: #ffc75f; margin-bottom: 32px; text-align: center; }
+  .score-bar-wrap { width: 80%; max-width: 400px; margin-bottom: 32px; }
+  .score-bar { width: 100%; height: 12px; background: #2a2a4a; border-radius: 6px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 6px; transition: width 1.5s ease; background: linear-gradient(90deg, #e74c3c, #ffc75f, #2ecc71); }
+  .retry-btn { background: #2a2a4a; color: #fff; border: 2px solid #6c63ff; padding: 14px 40px; border-radius: 50px; font-size: 18px; font-weight: 700; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: all 0.3s; }
+  .retry-btn:hover { background: #6c63ff; }
+  .accent-0{background:#6c63ff}.accent-1{background:#00b4d8}.accent-2{background:#ff6b9d}.accent-3{background:#2ecc71}.accent-4{background:#ff8c42}
+  .label-0{background:rgba(108,99,255,.3);color:#6c63ff}.label-1{background:rgba(0,180,216,.3);color:#00b4d8}.label-2{background:rgba(255,107,157,.3);color:#ff6b9d}.label-3{background:rgba(46,204,113,.3);color:#2ecc71}.label-4{background:rgba(255,140,66,.3);color:#ff8c42}
+  @media(max-width:500px){.title-text{font-size:24px}.q-text{font-size:18px}.quiz-card{padding:24px 18px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="screen active" id="titleScreen">
+    <div class="title-emoji">🤔</div>
+    <div class="title-text">How Well Do You<br>Know Your Teacher?</div>
+    <div class="title-sub">11문제 · 4지선다 · Let's go! 🎯</div>
+    <button class="start-btn" onclick="startQuiz()">START →</button>
+  </div>
+  <div class="screen" id="quizScreen">
+    <div class="progress-wrap">
+      <div class="progress-info"><span id="qCount"></span><span id="scoreDisplay"></span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="quiz-card">
+      <div class="q-header"><div class="q-badge" id="qBadge"></div><div class="q-emoji" id="qEmoji"></div></div>
+      <div class="q-text" id="qText"></div>
+      <div class="q-hint" id="qHint"></div>
+      <div class="choices" id="choicesContainer"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">다음 →</button>
+    </div>
+  </div>
+  <div class="screen" id="resultScreen">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-score"><span id="finalScore">0</span> / 110</div>
+    <div class="result-msg" id="resultCorrect"></div>
+    <div class="result-comment" id="resultComment"></div>
+    <div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" id="scoreFill"></div></div></div>
+    <button class="retry-btn" onclick="resetQuiz()">다시 풀기 🔄</button>
+  </div>
+</div>
+<script>
+const quizzes=[
+  {q:"What is my name?",hint:"💡 ㅈㅎㄴ",choices:["장한나","조하나","전하나","주하늬"],answer:2,emoji:"👩‍🏫"},
+  {q:"I am a homeroom teacher of class ______.",hint:"💡 1학년!",choices:["1-10","1-11","1-12","1-13"],answer:3,emoji:"🏫"},
+  {q:"I work on the ____ floor of this school building.",hint:"💡 Not too high, not too low",choices:["1st floor","2nd floor","3rd floor","4th floor"],answer:1,emoji:"🏢"},
+  {q:"I have been working in Dongpae high school since...",hint:"💡 You're here now!",choices:["2021","2022","2023","2024"],answer:1,emoji:"🎓"},
+  {q:"I was born in _______.",hint:"💡 Famous for bibimbap!",choices:["Seoul","Busan","Jeonju","Daegu"],answer:2,emoji:"🗺️"},
+  {q:"When is my birthday?",hint:"💡 Summer time! ☀️",choices:["May 7th","June 15th","July 3rd","August 12th"],answer:2,emoji:"🎉"},
+  {q:"Do I have any siblings?",hint:"💡 Think carefully!",choices:["No, only child","1 older brother","1 younger sister","2 brothers"],answer:0,emoji:"👨‍👩‍👧"},
+  {q:"What is my favorite sport?",hint:"💡 Very popular in Korea!",choices:["Soccer","Basketball","Baseball","Volleyball"],answer:2,emoji:"🏆"},
+  {q:"What is my hobby?",hint:"💡 A quiet activity 🤫",choices:["Watching movies","Reading books","Playing games","Cooking"],answer:1,emoji:"✨"},
+  {q:"What is my favorite food?",hint:"💡 Korean street food! 🌶️",choices:["Chicken","Tteokbokki","Jjajangmyeon","Samgyeopsal"],answer:1,emoji:"🍽️"},
+  {q:"What is my favorite color?",hint:"💡 Color of nature 🌿",choices:["Blue","Red","Green","Purple"],answer:2,emoji:"🎨"},
+];
+const labels=["A","B","C","D"],accents=[0,1,2,3,4];
+let current=0,score=0,corrects=0,answered=false;
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function startQuiz(){current=0;score=0;corrects=0;showScreen('quizScreen');loadQuestion()}
+function loadQuestion(){
+  answered=false;const q=quizzes[current],accent=accents[current%accents.length];
+  document.getElementById('qCount').textContent=`Q${current+1} / ${quizzes.length}`;
+  document.getElementById('scoreDisplay').textContent=`Score: ${score}`;
+  document.getElementById('progressFill').style.width=`${(current/quizzes.length)*100}%`;
+  const badge=document.getElementById('qBadge');badge.textContent=`Q${current+1}`;badge.className=`q-badge accent-${accent}`;
+  document.getElementById('qEmoji').textContent=q.emoji;
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('qHint').textContent=q.hint;
+  const container=document.getElementById('choicesContainer');container.innerHTML='';
+  q.choices.forEach((choice,i)=>{const btn=document.createElement('button');btn.className='choice-btn';btn.innerHTML=`<div class="choice-label label-${accent}">${labels[i]}</div><div class="choice-text">${choice}</div><div class="choice-icon"></div>`;btn.onclick=()=>selectAnswer(i);container.appendChild(btn)});
+  document.getElementById('feedback').className='feedback';document.getElementById('feedback').textContent='';document.getElementById('nextBtn').style.display='none';
+}
+function selectAnswer(idx){
+  if(answered)return;answered=true;const q=quizzes[current],btns=document.querySelectorAll('.choice-btn'),fb=document.getElementById('feedback');
+  btns.forEach((btn,i)=>{btn.classList.add('disabled');if(i===q.answer){btn.classList.add('correct');btn.querySelector('.choice-icon').textContent='✔️'}if(i===idx&&idx!==q.answer){btn.classList.add('wrong');btn.querySelector('.choice-icon').textContent='✖️'}});
+  if(idx===q.answer){score+=10;corrects++;fb.className='feedback correct-fb';fb.textContent='🎉 정답! +10점'}else{fb.className='feedback wrong-fb';fb.textContent=`😢 오답! 정답: ${labels[q.answer]}. ${q.choices[q.answer]}`}
+  document.getElementById('scoreDisplay').textContent=`Score: ${score}`;document.getElementById('nextBtn').style.display='block';document.getElementById('nextBtn').textContent=current<quizzes.length-1?'다음 →':'결과 보기 🏆';
+}
+function nextQuestion(){current++;if(current<quizzes.length){const card=document.querySelector('.quiz-card');card.style.animation='none';card.offsetHeight;card.style.animation='fadeIn 0.4s ease';loadQuestion()}else{showResult()}}
+function showResult(){
+  showScreen('resultScreen');const pct=Math.round((corrects/quizzes.length)*100);
+  document.getElementById('finalScore').textContent=score;document.getElementById('resultCorrect').textContent=`${quizzes.length}문제 중 ${corrects}문제 정답 (${pct}%)`;
+  setTimeout(()=>{document.getElementById('scoreFill').style.width=`${pct}%`},200);
+  let emoji,comment;
+  if(pct===100){emoji='🏆';comment='Perfect! 선생님을 완벽하게 알고 있어요!'}
+  else if(pct>=80){emoji='🎉';comment='Excellent! 선생님을 아주 잘 알고 있네요!'}
+  else if(pct>=60){emoji='😊';comment='Good job! 꽤 잘 알고 있어요!'}
+  else if(pct>=40){emoji='🤔';comment='Not bad! 조금 더 알아가 봐요~'}
+  else{emoji='😅';comment='Hmm... 선생님을 더 알아가 봅시다!'}
+  document.getElementById('resultEmoji').textContent=emoji;document.getElementById('resultComment').textContent=comment;
+}
+function resetQuiz(){document.getElementById('scoreFill').style.width='0%';showScreen('titleScreen')}
+</script>
+</body>
+</html>
